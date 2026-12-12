@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel · REAL Bienes Raíces</title>
+
+  <!-- Esta dirección no debe aparecer nunca en un buscador ni dejar rastro
+       al salir hacia otra página. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#17343a" />
+
+  <link rel="icon" type="image/svg+xml" href="../assets/img/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/admin/panel.css?v=1" />
+</head>
+<body>
+
+  <noscript>
+    <div style="max-width:460px;margin:60px auto;padding:24px;font-family:system-ui;text-align:center">
+      <h1 style="font-size:20px">Hace falta activar JavaScript</h1>
+      <p>El panel de administración no puede funcionar sin él.</p>
+    </div>
+  </noscript>
+
+  <div class="cargando" id="arranque">
+    <div class="rueda"></div>
+    <span>Abriendo el panel…</span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="../assets/js/config.js?v=1"></script>
+  <script src="../assets/admin/datos.js?v=1"></script>
+  <script src="../assets/admin/panel.js?v=1"></script>
+</body>
+</html>

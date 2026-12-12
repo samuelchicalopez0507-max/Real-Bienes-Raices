@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 
+# El panel de administracion no se indexa.
+Disallow: /gestion/
+
 Sitemap: https://realbienesraices.com.co/sitemap.xml

@@ -1,6 +1,11 @@
 /* REAL Bienes Raíces — página individual del inmueble */
-(() => {
+(async () => {
   "use strict";
+
+  /* Si la pagina esta conectada a la base de datos, se espera a tener los
+     datos frescos del inmueble antes de pintar, para no mostrar un precio
+     viejo. datos-vivos.js se encarga de que esa espera nunca sea eterna. */
+  if (window.ESPERAR_DATOS) { try { await window.ESPERAR_DATOS; } catch {} }
 
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];

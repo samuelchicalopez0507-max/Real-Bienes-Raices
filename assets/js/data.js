@@ -658,8 +658,15 @@ const fmtCOP = (n) =>
   n == null ? "Consultar" :
   "$" + n.toLocaleString("es-CO", { maximumFractionDigits: 0 }).replace(/,/g, ".");
 
+/* Las fotos pueden venir de dos sitios: de esta misma carpeta (las de
+   siempre) o del almacenamiento en la nube (las que suba el panel). Si
+   datos-vivos.js carga una fuente propia, manda esa. */
+var FUENTE_FOTOS = null;
+
 const imgSrc = (p, i, thumb = false) =>
-  `assets/img/props/${p.id}/${String(i).padStart(2, "0")}${thumb ? "_t" : ""}.jpg`;
+  FUENTE_FOTOS
+    ? FUENTE_FOTOS(p, i, thumb)
+    : `assets/img/props/${p.id}/${String(i).padStart(2, "0")}${thumb ? "_t" : ""}.jpg`;
 
 /* i-ésima foto según el orden de presentación (1-based sobre order) */
 const orderedSrc = (p, k, thumb = false) => imgSrc(p, (p.order || [p.cover])[k] || p.cover, thumb);

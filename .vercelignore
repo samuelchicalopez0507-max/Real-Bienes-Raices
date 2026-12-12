@@ -2,3 +2,9 @@ _scrape/
 .claude/
 *.zip
 README.md
+
+# Nada de esto hace falta en el servidor, y es mejor que no sea publico:
+# el esquema de la base de datos y las herramientas de mantenimiento.
+supabase/
+herramientas/
+gestion/GUIA.md

@@ -762,6 +762,14 @@
   const ownerSlot = $("#owner-form-slot");
   if (ownerSlot) buildLeadForm("vender", ownerSlot, false);
 
+  /* Vuelve a pintar el catalogo y los destacados. Lo llama datos-vivos.js
+     cuando llegan datos nuevos desde la base de datos, sin recargar. */
+  window.REALRefrescar = () => {
+    const destacados = $("#featured-grid");
+    if (destacados) renderCards(destacados, PROPERTIES.filter((p) => p.featured));
+    applyFilters();
+  };
+
   /* ---------- Footer ---------- */
   $("#year").textContent = new Date().getFullYear();
   $("#to-top").addEventListener("click", () =>
