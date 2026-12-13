@@ -708,7 +708,11 @@ const waLink = (text) =>
   `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`;
 
 /* URL de la ficha en nuestro propio dominio (no la de wasi) */
-const propUrl = (p) => `${SITE}/propiedad.html?id=${p.id}`;
+/* Sin .html a proposito: el servidor redirige /propiedad.html a /propiedad,
+   y un canonical que apunta a una redireccion es un error para Google.
+   De aqui salen el canonical, el og:url que ve WhatsApp al compartir,
+   los datos estructurados y los enlaces que manda la oficina. */
+const propUrl = (p) => `${SITE}/propiedad?id=${p.id}`;
 
 /* Ruta absoluta de una foto, para og:image y datos estructurados */
 const absImg = (path) => `${SITE}/${path}`;
