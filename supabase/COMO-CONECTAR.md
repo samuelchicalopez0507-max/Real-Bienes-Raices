@@ -77,18 +77,20 @@ Ahora crea el usuario de la clienta: **Authentication** → **Users** →
 Son 1.558 archivos, 176 MB. Un solo comando:
 
 ```powershell
-.\herramientas\subir-fotos.ps1
+node herramientas/subir-fotos.js
 ```
 
-Te pide la clave secreta (**Project Settings** → **API Keys** → **Secret keys**).
-No se ve mientras la pegas, eso es normal. La clave **no se guarda en ningún
-archivo** y se borra de la memoria al terminar.
+Te pide la clave secreta (**Project Settings** → **API Keys** → **Secret keys**,
+el icono del ojo para verla). **No se ve mientras la pegas**, eso es normal.
+
+La clave no se guarda en ningún archivo ni queda en el historial de la
+terminal: solo vive en memoria mientras dura la subida.
 
 Va mostrando el avance. **Si se corta, vuelve a lanzarlo**: no repite lo ya
 subido.
 
 > Mientras las fotos no estén arriba, la web las saca de la copia local y se
-> ve bien igual. Al terminar, pasan a salir del almacenamiento solas, sin
+> ve bien igual. Al terminar pasan a salir del almacenamiento solas, sin
 > tocar nada.
 
 ## 5. Conectar la página (1 min)

@@ -16,21 +16,58 @@
 const fs = require("fs");
 const path = require("path");
 
-const URL_BASE = process.env.SUPABASE_URL;
-const CLAVE = process.env.SUPABASE_SERVICE_KEY;
+const URL_BASE = process.env.SUPABASE_URL || "https://plyeclqhxkgemfdhanqa.supabase.co";
 const BUCKET = "inmuebles";
 const EN_PARALELO = 6;
 
-if (!URL_BASE || !CLAVE) {
-  console.error(`
-Faltan los datos de conexión.
+/* La clave secreta abre toda la base de datos. Si no viene por variable de
+   entorno se pide por teclado, sin mostrarla: así no queda escrita en
+   ningún archivo ni en el historial de la terminal. */
+function pedirClave() {
+  return new Promise((listo, fallo) => {
+    const entrada = process.stdin;
+    if (!entrada.isTTY) {
+      return fallo(new Error(
+        "No hay teclado disponible. Pasa la clave con:\n" +
+        '  $env:SUPABASE_SERVICE_KEY = "la clave secreta"'
+      ));
+    }
 
-  $env:SUPABASE_URL = "https://xxxxxxxx.supabase.co"
-  $env:SUPABASE_SERVICE_KEY = "la clave service_role"
-  node herramientas/subir-fotos.js
-`);
-  process.exit(1);
+    process.stdout.write(
+      "\n  La clave secreta esta en Supabase:\n" +
+      "  Project Settings > API Keys > Secret keys > el ojo para verla\n\n" +
+      "  Pegala aqui (no se vera mientras escribes) y pulsa Enter:\n  > "
+    );
+
+    entrada.setRawMode(true);
+    entrada.resume();
+    entrada.setEncoding("utf8");
+
+    let clave = "";
+    const alTeclear = (tecla) => {
+      if (tecla === "\r" || tecla === "\n") {
+        entrada.setRawMode(false);
+        entrada.pause();
+        entrada.removeListener("data", alTeclear);
+        process.stdout.write("\n");
+        return clave ? listo(clave) : fallo(new Error("No escribiste nada."));
+      }
+      if (tecla === "\u0003") {                       // Ctrl+C
+        entrada.setRawMode(false);
+        process.stdout.write("\n  Cancelado.\n");
+        process.exit(130);
+      }
+      if (tecla === "\u007f" || tecla === "\b") {    // Borrar
+        clave = clave.slice(0, -1);
+        return;
+      }
+      if (tecla >= " ") clave += tecla;
+    };
+    entrada.on("data", alTeclear);
+  });
 }
+
+let CLAVE = process.env.SUPABASE_SERVICE_KEY || "";
 
 const DIR = path.join(__dirname, "..", "assets", "img", "props");
 const soloContar = process.argv.includes("--contar");
@@ -115,6 +152,15 @@ async function subir(item, intento = 1) {
   console.log(`En disco: ${todas.length} archivos · ${mb} MB`);
 
   if (soloContar) return;
+
+  if (!CLAVE) {
+    try {
+      CLAVE = await pedirClave();
+    } catch (e) {
+      console.error("\n  " + e.message + "\n");
+      process.exit(1);
+    }
+  }
 
   console.log("Consultando qué hay ya subido…");
   const hechas = await yaSubidas();
