@@ -10,8 +10,8 @@
    se usa desde el computador, al subir las fotos.
    ============================================================ */
 
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";
+const SUPABASE_URL = "https://plyeclqhxkgemfdhanqa.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_06HBaXhK8OHLRu8Y8xO3Hg_FXjZiyqU";
 
 /* Mientras estén vacíos, la página funciona con la copia incluida
    en assets/js/data.js, exactamente como hasta ahora. */

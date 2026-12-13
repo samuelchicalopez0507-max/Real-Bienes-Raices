@@ -668,6 +668,34 @@ const imgSrc = (p, i, thumb = false) =>
     ? FUENTE_FOTOS(p, i, thumb)
     : `assets/img/props/${p.id}/${String(i).padStart(2, "0")}${thumb ? "_t" : ""}.jpg`;
 
+/* Si una foto no está en el almacenamiento —durante la migración, o si
+   alguna se perdió— datos-vivos.js dice de dónde sacarla en su lugar. */
+var RESPALDO_FOTO = null;
+
+/* Pinta un fondo CSS. Si la imagen no carga y hay respaldo, lo usa. No se
+   puede escuchar "error" en un fondo, así que se prueba con una imagen
+   suelta y se corrige solo si falla. */
+function ponerFondo(el, url) {
+  if (!el || !url) return;
+  el.style.backgroundImage = 'url("' + url + '")';
+  if (typeof RESPALDO_FOTO !== "function") return;
+  const alterna = RESPALDO_FOTO(url);
+  if (!alterna) return;
+  const sonda = new Image();
+  sonda.onerror = () => { el.style.backgroundImage = 'url("' + alterna + '")'; };
+  sonda.src = url;
+}
+
+/* Para los fondos que ya vienen escritos en el HTML: los repasa y corrige
+   los que no carguen. */
+function revisarFondos(raiz) {
+  if (typeof RESPALDO_FOTO !== "function") return;
+  (raiz || document).querySelectorAll('[style*="background-image"]').forEach((el) => {
+    const m = /url\(['"]?([^'")]+)/.exec(el.style.backgroundImage || "");
+    if (m) ponerFondo(el, m[1]);
+  });
+}
+
 /* i-ésima foto según el orden de presentación (1-based sobre order) */
 const orderedSrc = (p, k, thumb = false) => imgSrc(p, (p.order || [p.cover])[k] || p.cover, thumb);
 const coverSrc = (p, thumb = true) => imgSrc(p, p.cover, thumb);

@@ -422,6 +422,9 @@
     </div>
   </section>`;
 
+  // Si alguna foto no está en el almacenamiento, se usa la copia local.
+  revisarFondos($("#prop-main"));
+
   /* ---------- Header / menú ---------- */
   const header = $("#header");
   const onScroll = () => header.classList.toggle("solid", window.scrollY > 40);

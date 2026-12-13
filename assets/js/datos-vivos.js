@@ -121,6 +121,29 @@
     return /^https?:/i.test(ruta) ? ruta : `${URL_FOTOS}/${ruta}`;
   }
 
+  /* Red de seguridad. Si una foto todavía no está en el almacenamiento
+     —durante la migración, o si alguna se perdió— se usa la copia que
+     viene con la página en vez de dejar un hueco roto.
+
+     El evento "error" de una imagen no sube por el árbol, así que hay que
+     escucharlo en fase de captura. Cada imagen se reintenta una sola vez. */
+  function respaldoDe(url) {
+    if (!URL_FOTOS || !url || url.indexOf(URL_FOTOS + "/") !== 0) return null;
+    return "assets/img/props/" + url.slice(URL_FOTOS.length + 1);
+  }
+
+  function respaldoLocal(ev) {
+    const img = ev.target;
+    if (!img || img.tagName !== "IMG" || img.dataset.respaldo) return;
+    const alterna = respaldoDe(img.src);
+    if (!alterna) return;
+
+    img.dataset.respaldo = "1";
+    img.src = alterna;
+  }
+
+  document.addEventListener("error", respaldoLocal, true);
+
   /* ───────────────── Sustituir los datos sin recargar ───────────────── */
 
   function aplicar(lista) {
@@ -133,6 +156,7 @@
     PROPERTIES.length = 0;
     PROPERTIES.push(...nuevos);
     FUENTE_FOTOS = fuenteFotos;
+    RESPALDO_FOTO = respaldoDe;
     return true;
   }
 

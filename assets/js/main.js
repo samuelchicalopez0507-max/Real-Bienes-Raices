@@ -208,7 +208,7 @@
       if (!e.isIntersecting) return;
       const slide = e.target.querySelector('.car-track > [data-cover]');
       if (slide && slide.dataset.bg) {
-        slide.style.backgroundImage = `url('${slide.dataset.bg}')`;
+        ponerFondo(slide, slide.dataset.bg);
         delete slide.dataset.bg;
       }
       coverObs.unobserve(e.target);
@@ -227,7 +227,7 @@
     const lazyLoad = (k) => {
       const s = track.children[k];
       if (s && s.dataset.bg) {
-        s.style.backgroundImage = `url('${s.dataset.bg}')`;
+        ponerFondo(s, s.dataset.bg);
         delete s.dataset.bg;
       }
     };
