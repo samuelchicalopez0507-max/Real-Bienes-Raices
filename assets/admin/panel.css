@@ -474,3 +474,42 @@ select.control { appearance: none; background-image: url("data:image/svg+xml,%3C
   .avisos { left: 14px; right: 14px; bottom: 14px; max-width: none; }
   .dialogo { padding: 22px; }
 }
+
+/* ───────────────── Editor en forma de preguntas ─────────────────
+   Las etiquetas del editor son preguntas, no nombres de campo, así que
+   se leen un punto más grandes que el resto del panel. */
+
+#f-inmueble .campo > label { font-size: 14.5px; line-height: 1.35; }
+
+.paso-n {
+  width: 28px; height: 28px; border-radius: 50%; flex: none;
+  background: var(--magenta); color: #fff;
+  display: grid; place-items: center;
+  font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.paso-sub { font-size: 12.5px; color: var(--ink-soft); margin: 2px 0 0; font-weight: 400; }
+
+.oblig {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--magenta); margin-left: 7px;
+  vertical-align: 1px; white-space: nowrap;
+}
+
+/* Lo que casi nunca se llena vive aquí dentro, cerrado por defecto. */
+.mas { margin-top: 4px; border-top: 1px solid var(--line); padding-top: 12px; }
+.mas > summary {
+  cursor: pointer; font-size: 13px; font-weight: 600; color: var(--teal);
+  list-style: none; padding: 3px 0; user-select: none;
+}
+.mas > summary::-webkit-details-marker { display: none; }
+.mas > summary::before { content: "+ "; font-weight: 700; }
+.mas[open] > summary::before { content: "– "; }
+.mas > summary:hover { text-decoration: underline; }
+.mas > summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 4px; }
+.mas .campo:last-child { margin-bottom: 0; }
+
+/* Etiqueta que solo leen los lectores de pantalla. */
+.oculto-visual {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}

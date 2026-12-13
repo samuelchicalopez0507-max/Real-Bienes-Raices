@@ -665,123 +665,144 @@
       </div>`;
     };
 
+    /* Un paso = una pregunta con su número. La idea es que se lea como una
+       conversación y no como un formulario: quien llega por primera vez sabe
+       por dónde empezar y cuánto le falta. */
+    const paso = (n, pregunta, subtitulo = "") => `
+      <div class="tarjeta-cab">
+        <span class="paso-n">${n}</span>
+        <div>
+          <h2>${pregunta}</h2>
+          ${subtitulo ? `<p class="paso-sub">${subtitulo}</p>` : ""}
+        </div>
+      </div>`;
+
     v.innerHTML = `
       <a class="btn btn-borde btn-chico" href="#/inmuebles" style="margin-bottom:18px">${I.volver} Volver a la lista</a>
 
       <form id="f-inmueble" novalidate>
         <div class="rejilla-2" style="gap:18px;align-items:start">
           <div>
-            <!-- ─── Información general ─── -->
+            <!-- ─── 1. Qué es ─── -->
             <section class="tarjeta" style="margin-bottom:18px">
-              <div class="tarjeta-cab"><h2>Información general</h2></div>
+              ${paso(1, "¿Qué vas a publicar?", "Con esto solo ya se puede guardar.")}
               <div class="tarjeta-cuerpo">
-                ${campo("titulo", "Título del inmueble *", 'required maxlength="160" placeholder="Ej.: Casa campestre en La Ceja, sector El Tambo"',
+                ${campo("titulo", `¿Cómo quieres que se llame? <span class="oblig">hace falta</span>`,
+                  'required maxlength="160" placeholder="Ej.: Casa campestre en La Ceja, sector El Tambo"',
                   "Es lo primero que ve la gente y lo que sale en Google.")}
 
                 <div class="rejilla">
-                  ${campo("codigo", "Código interno", 'maxlength="40" placeholder="Ej.: 8754510"', "El que usan ustedes para identificarlo.")}
-                  ${campo("ref", "Referencia web *", 'required maxlength="40" pattern="[a-zA-Z0-9_-]+"',
-                    "Va en la dirección de la ficha. Si ya está publicada, mejor no cambiarla.")}
-                </div>
-
-                <div class="rejilla">
                   <div class="campo">
-                    <label for="c-tipo">Tipo de inmueble *</label>
+                    <label for="c-tipo">¿Qué tipo de inmueble es?</label>
                     <select class="control" id="c-tipo" name="tipo">
                       ${[...new Set([...TIPOS_BASE, p.tipo].filter(Boolean))]
                         .map((t) => `<option value="${esc(t)}"${p.tipo === t ? " selected" : ""}>${esc(t)}</option>`).join("")}
                     </select>
                   </div>
                   <div class="campo">
-                    <label for="c-operacion">Operación *</label>
+                    <label for="c-operacion">¿Se vende o se arrienda?</label>
                     <select class="control" id="c-operacion" name="operacion">
-                      <option value="venta"${p.operacion === "venta" ? " selected" : ""}>Venta</option>
-                      <option value="arriendo"${p.operacion === "arriendo" ? " selected" : ""}>Arriendo</option>
-                      <option value="ambas"${p.operacion === "ambas" ? " selected" : ""}>Venta y arriendo</option>
+                      <option value="venta"${p.operacion === "venta" ? " selected" : ""}>Se vende</option>
+                      <option value="arriendo"${p.operacion === "arriendo" ? " selected" : ""}>Se arrienda</option>
+                      <option value="ambas"${p.operacion === "ambas" ? " selected" : ""}>Las dos cosas</option>
                     </select>
                   </div>
                 </div>
 
                 <div class="campo" data-campo="precio">
-                  <label for="c-precio">Precio <span id="et-precio"></span></label>
-                  <p class="pista">Solo números. Se escribe solo con los puntos.</p>
+                  <label for="c-precio">¿Cuánto cuesta? <span id="et-precio"></span></label>
+                  <p class="pista">Escribe solo los números. Los puntos se ponen solos.</p>
                   <input class="control" id="c-precio" name="precio" inputmode="numeric"
                          value="${p.precio != null ? Number(p.precio).toLocaleString("es-CO") : ""}" />
                   <div class="error-campo oculto"></div>
                 </div>
-
-                <div class="campo">
-                  <label for="c-descripcion">Descripción</label>
-                  <p class="pista">Lo que haría que alguien se enamore del inmueble. Sin límite de largo.</p>
-                  <textarea class="control" id="c-descripcion" name="descripcion"
-                            placeholder="Describe el inmueble: distribución, acabados, entorno…">${esc(p.descripcion || "")}</textarea>
-                </div>
               </div>
             </section>
 
-            <!-- ─── Ubicación ─── -->
+            <!-- ─── 2. Dónde queda ─── -->
             <section class="tarjeta" style="margin-bottom:18px">
-              <div class="tarjeta-cab"><h2>Ubicación</h2></div>
+              ${paso(2, "¿Dónde queda?")}
               <div class="tarjeta-cuerpo">
                 <div class="rejilla">
-                  ${campo("municipio", "Municipio", 'list="l-municipios" placeholder="La Ceja"')}
-                  ${campo("sector", "Barrio o sector", 'placeholder="El Tambo"')}
+                  ${campo("municipio", "¿En qué municipio?", 'list="l-municipios" placeholder="La Ceja"')}
+                  ${campo("sector", "¿En qué barrio o sector?", 'placeholder="El Tambo"')}
                 </div>
                 <datalist id="l-municipios"></datalist>
-                <div class="rejilla">
-                  ${campo("departamento", "Departamento")}
-                  ${campo("pais", "País")}
-                </div>
-                ${campo("direccion", "Dirección exacta", 'placeholder="CRA 17 # 23-28"',
-                  "Opcional. Solo se muestra en la web si marcas la casilla de abajo.")}
+                ${campo("direccion", "¿Cuál es la dirección?", 'placeholder="CRA 17 # 23-28"',
+                  "Puedes dejarla en blanco. Solo sale en la web si marcas la casilla de abajo.")}
                 <label class="marca">
                   <input type="checkbox" name="mostrar_direccion" ${p.mostrar_direccion ? "checked" : ""} />
                   <span><b>Mostrar la dirección en la página</b>
-                  <span>Si está sin marcar, la dirección queda solo para uso interno.</span></span>
+                  <span>Sin marcar, la dirección queda solo para ustedes.</span></span>
                 </label>
+                <details class="mas">
+                  <summary>Departamento y país</summary>
+                  <div class="rejilla" style="margin-top:14px">
+                    ${campo("departamento", "Departamento")}
+                    ${campo("pais", "País")}
+                  </div>
+                </details>
               </div>
             </section>
 
-            <!-- ─── Características ─── -->
+            <!-- ─── 3. Cómo es ─── -->
             <section class="tarjeta" style="margin-bottom:18px">
-              <div class="tarjeta-cab"><h2>Características</h2></div>
+              ${paso(3, "¿Cómo es por dentro?", "Deja en blanco lo que no aplique. No hace falta llenarlo todo.")}
               <div class="tarjeta-cuerpo">
-                <p class="pista" style="margin-bottom:14px">Deja en blanco lo que no aplique. No hace falta llenarlo todo.</p>
                 <div class="rejilla">
-                  ${campo("area", "Área construida (m²)", 'inputmode="decimal"')}
-                  ${campo("area_lote", "Área del lote (m²)", 'inputmode="decimal"')}
+                  ${campo("area", "¿Cuántos m² construidos?", 'inputmode="decimal"')}
+                  ${campo("area_lote", "¿Cuántos m² de lote?", 'inputmode="decimal"')}
                 </div>
                 <div class="rejilla" id="campos-vivienda">
-                  ${campo("alcobas", "Alcobas", 'inputmode="numeric"')}
-                  ${campo("banos", "Baños", 'inputmode="numeric"')}
-                  ${campo("garajes", "Parqueaderos", 'inputmode="numeric"')}
-                </div>
-                <div class="rejilla">
-                  ${campo("estrato", "Estrato", 'inputmode="numeric"')}
-                  ${campo("anio", "Año de construcción", 'inputmode="numeric" placeholder="2023"')}
-                  ${campo("administracion", "Administración ($/mes)", 'inputmode="numeric"')}
-                </div>
-                <div class="rejilla" id="campos-edificio">
-                  ${campo("piso", "Piso", 'inputmode="numeric"')}
-                  <div class="campo" style="align-self:end;padding-bottom:14px">
-                    <label class="marca">
-                      <input type="checkbox" name="ascensor" ${p.ascensor ? "checked" : ""} />
-                      <span><b>Tiene ascensor</b></span>
-                    </label>
-                  </div>
+                  ${campo("alcobas", "¿Cuántas alcobas?", 'inputmode="numeric"')}
+                  ${campo("banos", "¿Cuántos baños?", 'inputmode="numeric"')}
+                  ${campo("garajes", "¿Cuántos parqueaderos?", 'inputmode="numeric"')}
                 </div>
 
                 <div class="campo">
-                  <label>Características internas</label>
-                  <p class="pista">Escribe una y pulsa Enter. Ej.: cocina integral, clósets, calentador.</p>
+                  <label>¿Qué tiene por dentro?</label>
+                  <p class="pista">Escribe una cosa y pulsa Enter. Ej.: cocina integral, clósets, calentador.</p>
                   <div class="fichas" data-lista="internas"></div>
                   <input class="control" data-agregar="internas" placeholder="Escribe y pulsa Enter…" />
                 </div>
                 <div class="campo">
-                  <label>Características externas</label>
+                  <label>¿Y por fuera?</label>
                   <p class="pista">Ej.: zonas verdes, portería, parqueadero de visitantes.</p>
                   <div class="fichas" data-lista="externas"></div>
                   <input class="control" data-agregar="externas" placeholder="Escribe y pulsa Enter…" />
+                </div>
+
+                <details class="mas">
+                  <summary>Estrato, año, administración y piso</summary>
+                  <div style="margin-top:14px">
+                    <div class="rejilla">
+                      ${campo("estrato", "¿Qué estrato?", 'inputmode="numeric"')}
+                      ${campo("anio", "¿De qué año es?", 'inputmode="numeric" placeholder="2023"')}
+                      ${campo("administracion", "¿Cuánto es la administración al mes?", 'inputmode="numeric"')}
+                    </div>
+                    <div class="rejilla" id="campos-edificio">
+                      ${campo("piso", "¿En qué piso está?", 'inputmode="numeric"')}
+                      <div class="campo" style="align-self:end;padding-bottom:14px">
+                        <label class="marca">
+                          <input type="checkbox" name="ascensor" ${p.ascensor ? "checked" : ""} />
+                          <span><b>Tiene ascensor</b></span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </section>
+
+            <!-- ─── 4. Descripción ─── -->
+            <section class="tarjeta" style="margin-bottom:18px">
+              ${paso(4, "¿Cómo se lo contarías a un cliente?")}
+              <div class="tarjeta-cuerpo">
+                <div class="campo">
+                  <label for="c-descripcion" class="oculto-visual">Descripción</label>
+                  <p class="pista">Lo que haría que alguien se enamore del inmueble. Escribe todo lo que quieras.</p>
+                  <textarea class="control" id="c-descripcion" name="descripcion"
+                            placeholder="La distribución, los acabados, cómo es el entorno, qué tiene cerca…">${esc(p.descripcion || "")}</textarea>
                 </div>
               </div>
             </section>
@@ -790,10 +811,10 @@
           <!-- ─── Columna derecha ─── -->
           <div>
             <section class="tarjeta" style="margin-bottom:18px;position:sticky;top:84px">
-              <div class="tarjeta-cab"><h2>Publicación</h2></div>
+              <div class="tarjeta-cab"><h2>¿Lo publicamos?</h2></div>
               <div class="tarjeta-cuerpo">
                 <div class="campo">
-                  <label for="c-estado">Estado</label>
+                  <label for="c-estado">¿Cómo está el inmueble?</label>
                   <select class="control" id="c-estado" name="estado">
                     ${Object.entries(ESTADOS).map(([k, t]) => `<option value="${k}"${p.estado === k ? " selected" : ""}>${t}</option>`).join("")}
                   </select>
@@ -812,8 +833,6 @@
                   <span>Aparece en «Propiedades destacadas».</span></span>
                 </label>
 
-                ${campo("enlace_externo", "Enlace externo", 'placeholder="https://…"', "Opcional: ficha en otro portal.")}
-
                 <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:18px">
                   <button class="btn btn-principal" type="submit" id="b-guardar">${I.guardar} Guardar cambios</button>
                   ${p.estado === "borrador" ? `<button class="btn btn-teal" type="button" id="b-publicar">Publicar ahora</button>` : ""}
@@ -821,6 +840,16 @@
                 <p class="pista" style="margin-top:10px" id="estado-guardado">
                   ${nuevo ? "Todavía sin guardar." : "Última edición " + fecha(p.actualizado_en) + (p.actualizado_por ? " por " + esc(p.actualizado_por) : "")}
                 </p>
+
+                <details class="mas">
+                  <summary>Códigos y enlaces</summary>
+                  <div style="margin-top:14px">
+                    ${campo("codigo", "Código interno", 'maxlength="40" placeholder="Ej.: 8754510"', "El que usan ustedes para identificarlo. Opcional.")}
+                    ${campo("ref", `Referencia web <span class="oblig">hace falta</span>`, 'required maxlength="40" pattern="[a-zA-Z0-9_-]+"',
+                      "Va en la dirección de la ficha. El panel ya propuso una libre. Si ya está publicada, mejor no cambiarla.")}
+                    ${campo("enlace_externo", "Enlace externo", 'placeholder="https://…"', "Si el inmueble también está en otro portal.")}
+                  </div>
+                </details>
               </div>
             </section>
 
@@ -1007,6 +1036,9 @@
       err.textContent = mensaje;
       err.classList.remove("oculto");
       inp.setAttribute("aria-invalid", "true");
+      /* El campo puede estar dentro de un desplegable cerrado («Códigos y
+         enlaces»). Un error ahí dentro no se vería, así que lo abrimos. */
+      for (let d = caja.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
     } else {
       err.classList.add("oculto");
       inp.removeAttribute("aria-invalid");
@@ -1045,7 +1077,10 @@
     const fallos = validar(datos);
     if (fallos.length) {
       avisar("Revisa los campos marcados en rojo", "mal");
-      $(`[data-campo="${fallos[0]}"] .control`)?.focus();
+      /* Lo llevamos a la vista: puede haber quedado lejos o recién desplegado. */
+      const primero = $(`[data-campo="${fallos[0]}"] .control`);
+      primero?.scrollIntoView({ behavior: "smooth", block: "center" });
+      primero?.focus({ preventScroll: true });
       return;
     }
 
