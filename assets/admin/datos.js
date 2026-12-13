@@ -32,9 +32,12 @@ const DB = (() => {
 
   /* La única prueba que vale: pedirle a la base de datos algo que solo un
      administrador puede ver. Si responde, es administrador. */
+  /* Se le pregunta a la base de datos, que es la unica que puede mirar la
+     tabla de administradores. No vale comprobar si una consulta falla: las
+     reglas no dan error, devuelven cero filas, y entonces cualquiera pasaria. */
   const esAdministrador = async () => {
-    const { error } = await sb.from("registro").select("id").limit(1);
-    return !error;
+    const { data, error } = await sb.rpc("es_admin");
+    return !error && data === true;
   };
 
   const entrar = (correo) =>
