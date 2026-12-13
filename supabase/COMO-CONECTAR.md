@@ -74,29 +74,22 @@ Ahora crea el usuario de la clienta: **Authentication** → **Users** →
 
 ## 4. Subir las fotos (15–30 min según tu internet)
 
-Son 1.558 archivos, 176 MB.
-
-Primero copia la clave de servicio: **Project Settings** → **API Keys** →
-`service_role` → **Reveal** → copiar.
-
-> Esa clave **abre todo**. No la pegues en ningún archivo del proyecto, no la
-> mandes por WhatsApp y no la subas a GitHub. Solo se usa en el comando de abajo.
-
-En PowerShell, dentro de la carpeta del proyecto:
+Son 1.558 archivos, 176 MB. Un solo comando:
 
 ```powershell
-$env:SUPABASE_URL = "https://TUPROYECTO.supabase.co"
-$env:SUPABASE_SERVICE_KEY = "pega-aqui-la-clave-service_role"
-node herramientas/subir-fotos.js
+.\herramientas\subir-fotos.ps1
 ```
 
-Va mostrando el avance. **Si se corta, vuelve a lanzar el mismo comando**: no
-repite lo ya subido.
+Te pide la clave secreta (**Project Settings** → **API Keys** → **Secret keys**).
+No se ve mientras la pegas, eso es normal. La clave **no se guarda en ningún
+archivo** y se borra de la memoria al terminar.
 
-Cuando termine, cierra esa ventana de PowerShell para que la clave no se quede
-en el historial.
+Va mostrando el avance. **Si se corta, vuelve a lanzarlo**: no repite lo ya
+subido.
 
----
+> Mientras las fotos no estén arriba, la web las saca de la copia local y se
+> ve bien igual. Al terminar, pasan a salir del almacenamiento solas, sin
+> tocar nada.
 
 ## 5. Conectar la página (1 min)
 
