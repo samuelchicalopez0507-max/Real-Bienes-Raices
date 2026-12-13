@@ -44,24 +44,40 @@ function pedirClave() {
     entrada.setEncoding("utf8");
 
     let clave = "";
-    const alTeclear = (tecla) => {
-      if (tecla === "\r" || tecla === "\n") {
-        entrada.setRawMode(false);
-        entrada.pause();
-        entrada.removeListener("data", alTeclear);
-        process.stdout.write("\n");
-        return clave ? listo(clave) : fallo(new Error("No escribiste nada."));
+    let cerrado = false;
+
+    /* Al pegar, el texto no llega tecla a tecla: llega entero de golpe, y
+       muchas veces arrastra el salto de linea del final. Por eso hay que
+       recorrer el trozo caracter a caracter en vez de compararlo entero:
+       si no, el retorno de carro acaba dentro de la clave y la invalida
+       sin que se note. */
+    const alTeclear = (trozo) => {
+      if (cerrado) return;
+
+      // Windows Terminal envuelve lo pegado en estas marcas.
+      trozo = trozo.replace(/\u001b\[20[01]~/g, "");
+
+      for (const c of trozo) {
+        if (c === "\r" || c === "\n") {
+          cerrado = true;
+          entrada.setRawMode(false);
+          entrada.pause();
+          entrada.removeListener("data", alTeclear);
+          process.stdout.write("\n");
+          clave = clave.trim();
+          return clave ? listo(clave) : fallo(new Error("No escribiste nada."));
+        }
+        if (c === "\u0003") {                       // Ctrl+C
+          entrada.setRawMode(false);
+          process.stdout.write("\n  Cancelado.\n");
+          process.exit(130);
+        }
+        if (c === "\u007f" || c === "\b") {        // Borrar
+          clave = clave.slice(0, -1);
+          continue;
+        }
+        if (c >= " " && c !== "\u007f") clave += c;
       }
-      if (tecla === "\u0003") {                       // Ctrl+C
-        entrada.setRawMode(false);
-        process.stdout.write("\n  Cancelado.\n");
-        process.exit(130);
-      }
-      if (tecla === "\u007f" || tecla === "\b") {    // Borrar
-        clave = clave.slice(0, -1);
-        return;
-      }
-      if (tecla >= " ") clave += tecla;
     };
     entrada.on("data", alTeclear);
   });
@@ -104,6 +120,9 @@ async function yaSubidas() {
         headers: { Authorization: `Bearer ${CLAVE}`, "Content-Type": "application/json" },
         body: JSON.stringify({ prefix: carpeta, limit: 1000, offset: desde }),
       });
+      if (r.status === 401 || r.status === 403 || r.status === 400) {
+        throw new Error(await r.text());
+      }
       if (!r.ok) break;
       const lote = await r.json();
       if (!Array.isArray(lote) || !lote.length) break;
@@ -160,6 +179,25 @@ async function subir(item, intento = 1) {
       console.error("\n  " + e.message + "\n");
       process.exit(1);
     }
+  }
+
+  /* Una peticion de nada antes de empezar. Sin esto, una clave mal pegada
+     se descubre despues de 1558 intentos fallidos en vez de en un segundo. */
+  const prueba = await fetch(`${URL_BASE}/storage/v1/bucket/${BUCKET}`, {
+    headers: { Authorization: `Bearer ${CLAVE}`, apikey: CLAVE },
+  });
+  if (!prueba.ok) {
+    console.error(
+      "\n  La clave no sirve (" + prueba.status + "). No se subio nada.\n\n" +
+      "  Comprueba que la copiaste entera desde Supabase:\n" +
+      "  Project Settings > API Keys > Secret keys\n\n" +
+      "  Empieza por 'sb_secret_'. Si la pegaste con un salto de linea\n" +
+      "  detras, vuelve a intentarlo: ya se limpia solo.\n"
+    );
+    /* Se marca la salida y se vuelve, en vez de cortar aqui: con una
+       peticion recien hecha, process.exit() revienta en Windows. */
+    process.exitCode = 1;
+    return;
   }
 
   console.log("Consultando qué hay ya subido…");
