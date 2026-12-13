@@ -19,7 +19,7 @@ const CONTACT = {
   email: "realbienesraices.col@gmail.com",
   instagram: "https://www.instagram.com/real.bienesraices/",
   city: "La Ceja, Antioquia — Oriente Antioqueño",
-  address: "CRA 17 # 23-28, La Ceja, Antioquia",
+  address: "CRA 17 # 23-30, La Ceja, Antioquia",
   hours: [
     ["Lunes a viernes", "9:00 a.m. – 1:00 p.m. · 2:00 p.m. – 6:00 p.m."],
     ["Sábados", "9:00 a.m. – 1:00 p.m."],
@@ -31,7 +31,7 @@ const LEGAL = {
   razonSocial: "Yeny Zuleima Alzate Castaño",
   nit: "39191366-0",
   responsable: "Yeny Zuleima Alzate Castaño",
-  direccion: "CRA 17 # 23-28, La Ceja, Antioquia, Colombia",
+  direccion: "CRA 17 # 23-30, La Ceja, Antioquia, Colombia",
 };
 
 /* Datos de la empresa (seccion Nosotros y cifras) */

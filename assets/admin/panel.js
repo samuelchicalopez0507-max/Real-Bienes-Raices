@@ -732,7 +732,7 @@
                   ${campo("departamento", "Departamento")}
                   ${campo("pais", "País")}
                 </div>
-                ${campo("direccion", "Dirección exacta", 'placeholder="CRA 17 # 23-28"',
+                ${campo("direccion", "Dirección exacta", 'placeholder="CRA 17 # 23-30"',
                   "Opcional. Solo se muestra en la web si marcas la casilla de abajo.")}
                 <label class="marca">
                   <input type="checkbox" name="mostrar_direccion" ${p.mostrar_direccion ? "checked" : ""} />
