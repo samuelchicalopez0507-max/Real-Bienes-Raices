@@ -1,135 +1,77 @@
-# Cómo conectar el panel — paso a paso
+# La base de datos — cómo está montada y qué hacer si falla
 
-Todo el panel está construido y probado. Falta una cosa que **no puedo hacer yo**:
-crear la cuenta donde van a vivir los datos. Son unos 20 minutos.
-
-Hazlo en este orden. Si algo no cuadra, para y dime en qué paso vas.
+**Esto ya está hecho y funcionando.** Este documento no es una lista de tareas:
+es el mapa de cómo quedó, para cuando haya que tocarlo o algo se rompa.
 
 ---
 
-## 1. Crear el proyecto (5 min)
+## Qué hay montado
 
-La cuenta queda **a nombre de la clienta**, igual que el dominio.
+| Cosa | Dónde / cuál |
+|---|---|
+| Proyecto | Supabase, plan Free, región East US (North Virginia) |
+| Identificador | `plyeclqhxkgemfdhanqa` |
+| Cuenta dueña | `realbienesraices.col@gmail.com` (a nombre de la clienta) |
+| Panel | <https://realbienesraices.com.co/gestion/> |
+| Administradora | `realbienesraices.col@gmail.com`, la única |
+| Registro público | **Cerrado.** Nadie puede crearse una cuenta |
+| Fotos | Almacenamiento, bucket `inmuebles` |
+| Correos de acceso | Resend, por SMTP |
 
-1. Entra a <https://supabase.com> y pulsa **Start your project**.
-2. Regístrate con el correo **realbienesraices.col@gmail.com**.
-3. Pulsa **New project** y rellena:
+La URL y la clave **publicable** están en `assets/js/config.js`. Esa clave es
+pública por diseño y no da permiso para nada por sí sola: quien decide qué se
+puede ver y cambiar son las reglas de `02-seguridad.sql`.
 
-   | Campo | Qué poner |
-   |---|---|
-   | Name | `real-bienes-raices` |
-   | Database Password | Pulsa **Generate a password** y **guárdala en un sitio seguro** |
-   | Region | **East US (North Virginia)** — es la más cercana a Colombia |
-   | Plan | **Free** |
-
-4. Pulsa **Create new project** y espera unos 2 minutos.
-
-> **La contraseña de la base de datos no es la de entrar al panel.** No la vas a
-> usar en el día a día, pero si se pierde hay que regenerarla. Guárdala.
+> **La clave secreta no está en ningún archivo de este repositorio, y no debe
+> estarlo nunca.** Se saca del panel de Supabase cuando hace falta:
+> *Project Settings → API Keys*. Si alguna vez se filtra, se revoca ahí mismo.
 
 ---
 
-## 2. Crear las tablas (3 min)
+## Los archivos SQL
 
-En el menú de la izquierda: **SQL Editor** → **New query**.
-
-Hazlo **en este orden**, uno por uno. Pega el contenido del archivo, pulsa **Run**
-(o Ctrl+Enter) y espera a que diga *Success*.
+Se corrieron **en este orden** desde *SQL Editor → New query*. Si algún día hay
+que rehacer el proyecto desde cero, es el mismo orden.
 
 | Orden | Archivo | Qué hace |
 |---|---|---|
-| 1.º | `supabase/01-estructura.sql` | Crea las tablas |
-| 2.º | `supabase/02-seguridad.sql` | Pone las reglas de acceso |
-| 3.º | `supabase/03-datos.sql` | Carga los 42 inmuebles |
+| 1.º | `01-estructura.sql` | Crea las tablas: inmuebles, fotos, administradores, registro |
+| 2.º | `02-seguridad.sql` | Las reglas de quién ve y cambia qué. **Lo importante está aquí** |
+| 3.º | `03-datos.sql` | Carga los 42 inmuebles y sus 762 fotos |
 
-El tercero es grande (230 KB). Si el editor se atraganta, pégalo en dos
-tandas cortando por cualquier línea que empiece por `-- ───`.
+El tercero es grande (230 KB). Si el editor se atraganta, se pega en dos tandas
+cortando por cualquier línea que empiece por `-- ───`.
 
-Al terminar el segundo archivo debe salir una tabla con cuatro filas y
-`rls_activo = true` en todas. **Si alguna sale en `false`, para y dime.**
+Al terminar el segundo debe salir una tabla con cuatro filas y `rls_activo = true`
+en todas. **Si alguna sale en `false`, la base está abierta: hay que parar.**
+Al terminar el tercero: `inmuebles 42 · fotos 762 · destacados 6`.
 
-Al terminar el tercero debe salir: `inmuebles 42 · fotos 762 · destacados 6`.
-
----
-
-## 3. Cerrar la puerta a desconocidos (2 min) — **no te lo saltes**
-
-**Authentication** → **Sign In / Providers**:
-
-- **Email**: déjalo activado.
-- **Confirm email**: activado.
-- **Allow new users to sign up**: **DESACTÍVALO.**
-
-Ese último interruptor es el importante: sin él, cualquiera podría crearse una
-cuenta. Con él desactivado, solo entran los usuarios que existan ya.
-
-Ahora crea el usuario de la clienta: **Authentication** → **Users** →
-**Add user** → **Create new user**:
-
-- Email: `realbienesraices.col@gmail.com`
-- Marca **Auto Confirm User**
-- La contraseña da igual: el panel entra por enlace al correo, no por contraseña.
+Nada de lo que hay en el JavaScript del panel es una medida de seguridad. Si
+alguien borra una comprobación desde la consola del navegador, la base de datos
+le sigue diciendo que no. La seguridad real está en `02-seguridad.sql`.
 
 ---
 
-## 4. Subir las fotos (15–30 min según tu internet)
+## Cómo se entra al panel
 
-Son 1.558 archivos, 176 MB. Un solo comando:
+No hay contraseña. Se pide un enlace al correo y se pulsa. Caduca en una hora y
+sirve una sola vez.
 
-```powershell
-node herramientas/subir-fotos.js
-```
+El correo sale por **Resend**, configurado en Supabase en *Authentication →
+Emails → SMTP Settings*. La plantilla en español está en *Authentication →
+Emails → Templates → Magic link or OTP*.
 
-Te pide la clave secreta (**Project Settings** → **API Keys** → **Secret keys**,
-el icono del ojo para verla). **No se ve mientras la pegas**, eso es normal.
+Dos límites que conviene tener presentes:
 
-La clave no se guarda en ningún archivo ni queda en el historial de la
-terminal: solo vive en memoria mientras dura la subida.
+- **Mientras no se verifique el dominio en Resend**, solo se puede escribir a la
+  dirección con la que se abrió la cuenta. Alcanza, porque el panel solo le
+  escribe a la administradora. Pero **no se puede añadir un segundo
+  administrador** hasta verificar el dominio.
+- Resend envuelve los enlaces en `resend-clicks.com` para contar los clics.
+  Algunos antivirus lo marcan como sospechoso y bloquean la página.
 
-Va mostrando el avance. **Si se corta, vuelve a lanzarlo**: no repite lo ya
-subido.
-
-> Mientras las fotos no estén arriba, la web las saca de la copia local y se
-> ve bien igual. Al terminar pasan a salir del almacenamiento solas, sin
-> tocar nada.
-
-## 5. Conectar la página (1 min)
-
-**Project Settings** → **API Keys**. Necesitas dos datos:
-
-- **Project URL** → algo como `https://abcdefgh.supabase.co`
-- **anon public** → una cadena larga que empieza por `eyJ…`
-
-Ábreme el archivo `assets/js/config.js` y pégalos entre las comillas:
-
-```js
-const SUPABASE_URL = "https://abcdefgh.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOi...";
-```
-
-> La clave `anon` **sí** puede ir ahí: es pública por diseño y no da permiso
-> para nada por sí sola. Quien decide qué se puede ver y cambiar son las reglas
-> del paso 2. La que nunca va aquí es la `service_role`.
-
-**Pásame esos dos datos y lo dejo listo yo**, o guárdalo y súbelo tú:
-
-```bash
-git add -A && git commit -m "Conecta el panel con la base de datos" && git push
-```
-
----
-
-## 6. Comprobar que todo quedó bien
-
-Entra a `https://realbienesraices.com.co/gestion/` y repasa esta lista:
-
-- [ ] Sale la pantalla de acceso con el logo
-- [ ] Escribes `realbienesraices.col@gmail.com`, llega el correo y entras
-- [ ] El resumen muestra 42 inmuebles
-- [ ] En **Inmuebles** se ven las fichas **con sus fotos**
-- [ ] Abres uno, le cambias el precio, guardas, y en la web pública sale el nuevo
-- [ ] Con **otro correo distinto** no se puede entrar
-- [ ] La web pública sigue funcionando igual que siempre
+Para las dos cosas la solución es la misma: verificar el dominio en Resend. Son
+unos registros DNS en Hostinger y **no pide teléfono**.
 
 ---
 
@@ -137,21 +79,37 @@ Entra a `https://realbienesraices.com.co/gestion/` y repasa esta lista:
 
 | Lo que ves | Qué pasa |
 |---|---|
-| «Falta conectar la base de datos» | El paso 5 no se guardó o no se subió |
-| No llega el correo de acceso | Mira la carpeta de spam. Si no, falta el paso 3 (crear el usuario) |
+| «Falta conectar la base de datos» | `assets/js/config.js` está vacío o no se subió |
+| No llega el correo de acceso | Mira spam. Si no, el proyecto está dormido (ver abajo) |
 | «Ese correo no tiene permiso» | El correo no está en la tabla `administradores` |
-| Las fichas salen sin fotos | Falta el paso 4, o se cortó a medias |
-| La web pública se ve vacía | Revisa el paso 2: el archivo `02-seguridad.sql` no corrió |
+| «Sitio web bloqueado» al pulsar el enlace | El antivirus y el `resend-clicks.com` de arriba |
+| El enlace lleva a una página muerta | *Authentication → URL Configuration*: **Site URL** tiene que ser `https://realbienesraices.com.co/gestion/`, no `localhost` |
+| Las fichas salen sin fotos | No debería: hay respaldo local. Si pasa, mira la consola |
+| La web pública se ve vacía | `02-seguridad.sql` no corrió, o corrió a medias |
 
 ---
 
 ## Dos cosas que conviene saber
 
-**El plan gratuito se pausa.** Si nadie entra al panel durante una semana,
-Supabase lo duerme y hay que despertarlo con un clic desde su página. **La web
-pública no se cae por eso**: sigue mostrando la copia incorporada. Solo deja de
-reflejar cambios hasta que se reanude. Si molesta, el plan de pago son unos
-25 USD al mes.
+**El plan gratuito se duerme.** Si nadie entra al panel durante una semana,
+Supabase lo pausa y hay que despertarlo con un clic desde su página. **La web
+pública no se cae por eso**: sigue mostrando la copia incorporada en el código.
+Solo deja de reflejar cambios nuevos hasta que se reanude. Si llega a molestar,
+el plan de pago son unos 25 USD al mes.
 
-**El espacio.** Las fotos actuales ocupan 176 MB de 1 GB gratuito. Da margen
-para llegar a unos 90 inmuebles. Pasado eso, hay que pagar o comprimir fotos.
+**El espacio.** Las fotos ocupan unos 176 MB de 1 GB gratuito. Da margen para
+llegar a unos 90 inmuebles. Pasado eso, hay que pagar o comprimir.
+
+---
+
+## Subir fotos en bloque
+
+Solo hace falta si se rehace el almacenamiento desde cero. Las fotos del día a
+día se suben desde el panel, arrastrándolas.
+
+```
+node herramientas/subir-fotos.js
+```
+
+Pide la clave secreta por teclado y no la muestra ni la guarda. Se saca de
+*Project Settings → API Keys* en Supabase.
