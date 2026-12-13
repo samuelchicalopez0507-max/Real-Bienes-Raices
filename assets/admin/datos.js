@@ -248,6 +248,72 @@ const DB = (() => {
 
   const urlFoto = (ruta) => (ruta ? `${URL_FOTOS}/${ruta}` : "");
 
+  /* ───────────────────── Respaldo de fotos ─────────────────────
+     Si una foto todavia no esta en el almacenamiento, se usa la copia
+     que viaja con la pagina. Asi el panel nunca sale con huecos grises,
+     ni mientras se suben las fotos ni si el almacenamiento falla.
+     La ruta es absoluta a proposito: el panel se sirve tanto en
+     /gestion como en /gestion/, y una ruta relativa cambiaria de
+     significado entre las dos. */
+
+  function respaldoDe(url) {
+    if (!URL_FOTOS || !url) return null;
+    const base = URL_FOTOS + "/";
+    if (url.indexOf(base) !== 0) return null;
+    return "/assets/img/props/" + url.slice(base.length);
+  }
+
+  /* Las imagenes que fallan avisan, pero el aviso no sube por el arbol:
+     hay que recogerlo en la fase de captura. */
+  document.addEventListener(
+    "error",
+    (ev) => {
+      const img = ev.target;
+      if (!img || img.tagName !== "IMG" || img.dataset.respaldo) return;
+      const alterna = respaldoDe(img.src);
+      if (!alterna) return;
+      img.dataset.respaldo = "1";
+      img.src = alterna;
+    },
+    true
+  );
+
+  /* Un fondo de CSS no avisa de nada cuando falla, asi que hay que
+     preguntarle aparte a cada uno si su foto existe. */
+  function revisarFondo(el) {
+    if (!el || el.dataset.respaldo) return;
+    const m = /url\(['"]?([^'")]+)/.exec(el.style.backgroundImage || "");
+    if (!m) return;
+    const alterna = respaldoDe(m[1]);
+    if (!alterna) return;
+    el.dataset.respaldo = "1";
+    const sonda = new Image();
+    sonda.onerror = () => {
+      el.style.backgroundImage = 'url("' + alterna + '")';
+    };
+    sonda.src = m[1];
+  }
+
+  /* El panel repinta a cada rato, asi que en vez de ir sitio por sitio
+     se vigila lo que va apareciendo. */
+  function vigilarFondos() {
+    const barrer = (raiz) => {
+      if (!raiz || raiz.nodeType !== 1) return;
+      if (raiz.style && raiz.style.backgroundImage) revisarFondo(raiz);
+      raiz.querySelectorAll('[style*="background-image"]').forEach(revisarFondo);
+    };
+    barrer(document.body);
+    new MutationObserver((lista) => {
+      lista.forEach((m) => m.addedNodes.forEach(barrer));
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", vigilarFondos);
+  } else {
+    vigilarFondos();
+  }
+
   /* ───────────────────────── Resumen y actividad ───────────────────────── */
 
   async function resumen() {
