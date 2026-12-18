@@ -1481,6 +1481,11 @@
      ═══════════════════════════════════════════════════════════════════════ */
 
   async function arrancar() {
+    /* Panel en pausa por pago pendiente. El aviso lo pinta
+       assets/admin/bloqueo.js; aqui solo nos apartamos para no dibujar
+       nada debajo. Si ese archivo no esta, el panel funciona normal. */
+    if (typeof PANEL_BLOQUEADO !== "undefined" && PANEL_BLOQUEADO) return;
+
     if (DB.sinConfigurar) {
       document.body.innerHTML = `
         <main class="acceso"><div class="acceso-caja" style="max-width:520px;text-align:left">
